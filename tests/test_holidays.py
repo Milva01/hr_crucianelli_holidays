@@ -211,3 +211,27 @@ class TestHolidays(TransactionCase):
         self._sick_leave(employee, date(2026, 11, 2), date(2026, 11, 3))
         with self.assertRaises(ValidationError):
             self._sick_leave(employee, date(2026, 11, 9), date(2026, 11, 11))
+
+    def test_saldo_en_la_ficha(self):
+        """La ficha muestra el saldo por año, igual que la pantalla de saldos (issue #6)."""
+        employee = self._employee(date(2024, 3, 1))
+        self.assertFalse(employee.lct_allocation_ids, "sin asignaciones no muestra ninguna")
+        self.assertEqual(employee.lct_balance_total, 0)
+        anterior = self.Allocation._lct_generate(2025, employee)
+        actual = self.Allocation._lct_generate(2026, employee)
+        anterior.lct_days_paid = anterior.number_of_days  # año agotado: se muestra con saldo 0
+        employee.invalidate_recordset(["lct_allocation_ids", "lct_balance_total"])
+        self.assertEqual(employee.lct_allocation_ids, actual | anterior)
+        self.assertEqual(employee.lct_allocation_ids[0], actual, "el año más nuevo primero")
+        self.assertEqual(anterior.lct_balance, 0)
+        self.assertEqual(employee.lct_balance_total, actual.lct_balance)
+        action = employee.action_open_lct_allocations()
+        self.assertEqual(self.Allocation.search(action["domain"]), employee.lct_allocation_ids)
+
+    def test_saldo_en_la_ficha_sin_permiso(self):
+        """Quien no ve las ausencias de los demás no ve el saldo en la ficha."""
+        from odoo.tests import new_test_user  # noqa: PLC0415
+        rrhh = new_test_user(self.env, login="rrhh_sin_ausencias", groups="hr.group_hr_user",
+                             company_ids=[(6, 0, self.company.ids)], company_id=self.company.id)
+        employee = self._employee(date(2024, 3, 1))
+        self.assertNotIn("lct_allocation_ids", employee.with_user(rrhh).fields_get())
