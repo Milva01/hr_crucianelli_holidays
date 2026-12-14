@@ -5,9 +5,35 @@
         <field name="model">hr.employee</field>
         <field name="inherit_id" ref="hr_crucianelli.view_employee_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_lct_allocations" type="object" class="oe_stat_button" icon="fa-sun-o"
+                        groups="hr_holidays.group_hr_holidays_user" help="Saldo de vacaciones LCT">
+                    <div class="o_field_widget o_stat_info">
+                        <span class="o_stat_value"><field name="lct_balance_total" options="{'hide_trailing_zeros': true}"/> días</span>
+                        <span class="o_stat_text">Vacaciones LCT</span>
+                    </div>
+                </button>
+            </xpath>
             <field name="integra_direccion" position="after">
                 <field name="seniority_date" groups="hr.group_hr_user"/>
             </field>
+            <page name="work_information" position="after">
+                <page name="lct_vacations" string="Vacaciones LCT" groups="hr_holidays.group_hr_holidays_user">
+                    <p class="text-muted" invisible="lct_allocation_ids">Sin asignaciones de vacaciones LCT</p>
+                    <field name="lct_allocation_ids" readonly="1" invisible="not lct_allocation_ids">
+                        <list decoration-muted="lct_balance == 0" decoration-danger="lct_balance &lt; 0">
+                            <field name="lct_year"/>
+                            <field name="number_of_days" string="Corresponden"/>
+                            <field name="lct_days_taken" string="Tomados"/>
+                            <field name="lct_days_paid" string="Liquidados"/>
+                            <field name="lct_balance"/>
+                            <field name="lct_detail" optional="hide"/>
+                        </list>
+                    </field>
+                    <button name="action_open_lct_allocations" type="object" class="btn btn-link px-0"
+                            string="Ver en Saldos de vacaciones LCT" invisible="not lct_allocation_ids"/>
+                </page>
+            </page>
         </field>
     </record>
 </odoo>

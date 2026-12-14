@@ -76,6 +76,8 @@ Días corridos que corresponden por año, según la antigüedad **al 31 de dicie
   a mano para cualquier año. No modifica las que ya existen.
 - **Saldos** (*Ausencias › Gestión › Saldos de vacaciones LCT*): corresponden, tomados, liquidados y saldo, por
   persona y año. Los días liquidados (pagados sin gozar) se cargan a mano y descuentan del saldo.
+  La ficha de la persona muestra el mismo saldo: el total en el botón *Vacaciones LCT* y el detalle por año
+  en la pestaña del mismo nombre (lo ve quien es *Ausencias: Oficial*).
 
 ## Indicador de ausentismo
 

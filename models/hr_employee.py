@@ -26,6 +26,29 @@ class HrEmployee(models.Model):
         "otra empresa del grupo). Vacía: se usa la fecha de ingreso del contrato.",
     )
 
+    lct_allocation_ids = fields.One2many(
+        "hr.leave.allocation", compute="_compute_lct_allocations", string="Vacaciones LCT",
+        groups="hr_holidays.group_hr_holidays_user",
+        help="Saldo de vacaciones LCT por año, el mismo de Novedades › Vacaciones › Saldos de vacaciones LCT.",
+    )
+    lct_balance_total = fields.Float(
+        compute="_compute_lct_allocations", string="Saldo LCT", groups="hr_holidays.group_hr_holidays_user",
+        help="Días de vacaciones LCT que le quedan por gozar, sumando todos los años.",
+    )
+
+    def _compute_lct_allocations(self):
+        """Asignaciones LCT de cada persona, del año más nuevo al más viejo.
+
+        Usa el dominio de la pantalla de saldos (`action_open_lct_allocations`) y el saldo que ya calcula
+        cada asignación, para que la ficha y esa pantalla muestren lo mismo.
+        """
+        allocations = self.env["hr.leave.allocation"].search(
+            [("employee_id", "in", self._origin.ids), ("lct_year", "!=", False)], order="lct_year desc")
+        for employee in self:
+            own = allocations.filtered(lambda a: a.employee_id == employee._origin)
+            employee.lct_allocation_ids = own
+            employee.lct_balance_total = sum(own.mapped("lct_balance"))
+
     def _get_seniority_date(self):
         """@return Fecha desde la que se cuenta la antigüedad, o False si no hay ninguna cargada."""
         self.ensure_one()
