@@ -23,6 +23,7 @@
         "views/menus.xml",
         "views/hr_leave_type_views.xml",
         "views/hr_leave_views.xml",
+        "views/novedades_inicio_views.xml",
         "views/hr_leave_allocation_views.xml",
         "views/hr_employee_views.xml",
         "wizard/hr_lct_vacation_wizard_views.xml",

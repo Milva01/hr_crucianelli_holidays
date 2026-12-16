@@ -68,3 +68,4 @@ export class NovedadesInicio extends Component {
 }
 
 registry.category("actions").add("hr_crucianelli_holidays.novedades_inicio", NovedadesInicio);
+registry.category("view_widgets").add("hr_novedades_resumen", { component: NovedadesInicio });

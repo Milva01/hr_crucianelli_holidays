@@ -8,10 +8,11 @@ Depende de `hr_holidays`, `hr_crucianelli` y `hr_holidays_natural_period`
 
 ## Inicio de Novedades
 
-Al abrir **Novedades**, RR. HH. ve el personal activo por empresa, el total de las empresas seleccionadas
-en Odoo y los cumpleaños de hoy y de los próximos 30 días. La dotación sigue el criterio del padrón y
+Al abrir **Novedades**, RR. HH. entra al formulario **Cargar novedad**. Al lado se muestra el personal activo por empresa,
+el total de las empresas seleccionadas en Odoo y los cumpleaños de hoy y de los próximos 30 días.
+La dotación sigue el criterio del padrón y
 excluye al personal externo. **Armar saludo** abre un mensaje editable que se puede copiar para pegarlo
-en WhatsApp. **Ver planilla de novedades** abre el registro habitual.
+en WhatsApp. El menú **Dotación y cumpleaños** abre el resumen en pantalla completa y **Novedades** abre la planilla.
 
 ## Tipos de novedad
 

@@ -10,6 +10,7 @@ from odoo import fields
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import TransactionCase, new_test_user, tagged
 from odoo.tools import mute_logger
+from odoo.tools.safe_eval import safe_eval
 
 TZ = "America/Argentina/Cordoba"
 
@@ -73,6 +74,20 @@ class TestHolidays(TransactionCase):
                                      company_id=self.company.id)
         with self.assertRaises(AccessError):
             employees.with_user(regular_user).get_novedades_inicio()
+
+    def test_inicio_novedades_abre_formulario_de_carga(self):
+        menu = self.env.ref("hr_crucianelli_holidays.menu_novedades_carga_inicio")
+        dashboard = self.env.ref("hr_crucianelli_holidays.menu_novedades_inicio")
+        action = menu.action
+        self.assertLess(menu.sequence, dashboard.sequence)
+        self.assertEqual(action.views, [(action.view_id.id, "form")])
+        self.assertFalse(action.res_id)
+        leave = self.env["hr.leave"].with_context(**safe_eval(action.context))
+        defaults = leave.default_get(["employee_id", "holiday_status_id"])
+        self.assertFalse(defaults.get("employee_id"))
+        self.assertFalse(defaults.get("holiday_status_id"))
+        view = leave.get_view(view_id=action.view_id.id, view_type="form")
+        self.assertIn("hr_novedades_resumen", view["arch"])
 
     def test_escala_por_antiguedad(self):
         cases = {
