@@ -36,8 +36,12 @@ ausencia. El *Trabajo remoto* estándar de Odoo (`hr_homeworking`) sólo muestra
 control de fichadas no lo lee.
 
 Las novedades se cargan **sin validación**: quedan aprobadas al guardar. Sólo las vacaciones pasan por la
-aprobación de RR. HH. Son de todas las empresas y se ajustan en *Novedades › Configuración › Tipos de permisos*;
+aprobación de RR. HH. Son de todas las empresas y se ajustan en *Novedades › Configuración › Tipos de novedad*;
 una actualización del módulo no pisa los cambios.
+
+Con el rol de administrador de Novedades también podés abrir **Editar tipo de novedad** desde una
+novedad guardada. Los cambios, incluido el nombre, se aplican al tipo compartido por todas las
+novedades que lo usan.
 
 La aplicación de Odoo (*Time Off*, "Vacaciones" en castellano) se renombra a **Novedades** y separa en pantalla
 dos menús sobre el mismo modelo `hr.leave`: *Novedades* (todo menos vacaciones) y *Vacaciones* (las cargadas,
