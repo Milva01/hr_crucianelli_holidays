@@ -2,11 +2,13 @@
 Tests de vacaciones LCT (escala, proporcional, asignación anual y saldo), tipos de novedad y ausentismo.
 """
 from datetime import date, datetime
+from unittest.mock import patch
 
 from psycopg2 import IntegrityError
 
-from odoo.exceptions import UserError, ValidationError
-from odoo.tests import TransactionCase, tagged
+from odoo import fields
+from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.tests import TransactionCase, new_test_user, tagged
 from odoo.tools import mute_logger
 
 TZ = "America/Argentina/Cordoba"
@@ -39,6 +41,38 @@ class TestHolidays(TransactionCase):
         return self.env["hr.employee"].create({
             "name": f"Persona {legajo or start}", "legajo": legajo, "company_id": self.company.id, "tz": TZ,
             "resource_calendar_id": self.calendar.id, "contract_date_start": start, **vals})
+
+    def test_inicio_novedades_dotacion_y_cumpleanos(self):
+        second = self.env["res.company"].create({"name": "Segunda empresa ficticia"})
+        third = self.env["res.company"].create({"name": "Empresa ficticia sin personal"})
+        companies = self.company | second | third
+        hr_user = new_test_user(self.env, login="rrhh_inicio_novedades", groups="hr.group_hr_user",
+                                company_id=self.company.id, company_ids=[(6, 0, companies.ids)])
+        employees = self.env["hr.employee"].with_user(hr_user).with_context(allowed_company_ids=companies.ids)
+        today_employee = self._employee(date(2020, 1, 1), legajo=101, birthday=date(1990, 12, 24))
+        january_employee = self.env["hr.employee"].with_company(second).create({
+            "name": "Persona ficticia de enero", "company_id": second.id, "birthday": date(1993, 1, 5),
+        })
+        self._employee(date(2020, 1, 1), legajo=102, active=False, birthday=date(1991, 12, 24))
+        self._employee(date(2020, 1, 1), legajo=103, employee_type="contractor", birthday=date(1991, 12, 24))
+        self._employee(date(2020, 1, 1), legajo=104, birthday=date(1992, 2, 29))
+        with patch.object(fields.Date, "context_today", return_value=date(2026, 12, 24)):
+            result = employees.get_novedades_inicio()
+            restricted = employees.with_context(allowed_company_ids=self.company.ids).get_novedades_inicio()
+        self.assertEqual(result["total"], 3)
+        self.assertEqual({item["id"]: item["count"] for item in result["companies"]},
+                         {self.company.id: 2, second.id: 1, third.id: 0})
+        self.assertEqual([(item["id"], item["date"], item["today"]) for item in result["birthdays"]],
+                         [(today_employee.id, "2026-12-24", True), (january_employee.id, "2027-01-05", False)])
+        self.assertEqual(restricted["total"], 2)
+        self.assertEqual([item["id"] for item in restricted["birthdays"]], [today_employee.id])
+        with patch.object(fields.Date, "context_today", return_value=date(2027, 2, 28)):
+            self.assertEqual([item["date"] for item in employees.get_novedades_inicio()["birthdays"]], ["2027-02-28"])
+
+        regular_user = new_test_user(self.env, login="empleado_inicio_novedades", groups="base.group_user",
+                                     company_id=self.company.id)
+        with self.assertRaises(AccessError):
+            employees.with_user(regular_user).get_novedades_inicio()
 
     def test_escala_por_antiguedad(self):
         cases = {
@@ -230,7 +264,6 @@ class TestHolidays(TransactionCase):
 
     def test_saldo_en_la_ficha_sin_permiso(self):
         """Quien no ve las ausencias de los demás no ve el saldo en la ficha."""
-        from odoo.tests import new_test_user  # noqa: PLC0415
         rrhh = new_test_user(self.env, login="rrhh_sin_ausencias", groups="hr.group_hr_user",
                              company_ids=[(6, 0, self.company.ids)], company_id=self.company.id)
         employee = self._employee(date(2024, 3, 1))

@@ -6,6 +6,13 @@ tipos de novedad con código, vacaciones según la Ley de Contrato de Trabajo e 
 Depende de `hr_holidays`, `hr_crucianelli` y `hr_holidays_natural_period`
 ([OCA/hr-holidays](https://github.com/OCA/hr-holidays), días corridos).
 
+## Inicio de Novedades
+
+Al abrir **Novedades**, RR. HH. ve el personal activo por empresa, el total de las empresas seleccionadas
+en Odoo y los cumpleaños de hoy y de los próximos 30 días. La dotación sigue el criterio del padrón y
+excluye al personal externo. **Armar saludo** abre un mensaje editable que se puede copiar para pegarlo
+en WhatsApp. **Ver planilla de novedades** abre el registro habitual.
+
 ## Tipos de novedad
 
 Cada novedad de la app es un tipo de ausencia con un **código**, que es lo que usa la liquidación para
