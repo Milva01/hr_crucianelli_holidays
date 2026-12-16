@@ -39,7 +39,11 @@ Las novedades se cargan **sin validación**: quedan aprobadas al guardar. Sólo 
 aprobación de RR. HH. Son de todas las empresas y se ajustan en *Novedades › Configuración › Tipos de novedad*;
 una actualización del módulo no pisa los cambios.
 
-Con el rol de administrador de Novedades también podés abrir **Editar tipo de novedad** desde una
+Con el rol de administrador de Novedades podés crear tipos desde **Novedades → Configuración → Tipos de novedad → Nuevo**
+o con **Nuevo tipo de novedad** en la planilla. Cargá el nombre, la unidad y, si corresponde, el código y el
+certificado. Por defecto, una novedad de ese tipo se puede registrar sin asignación previa y queda aprobada al guardar.
+
+También podés abrir **Editar tipo de novedad** desde una
 novedad guardada. Los cambios, incluido el nombre, se aplican al tipo compartido por todas las
 novedades que lo usan.
 

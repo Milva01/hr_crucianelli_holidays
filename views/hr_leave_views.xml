@@ -30,6 +30,11 @@
         <field name="model">hr.leave</field>
         <field name="inherit_id" ref="hr_holidays.hr_leave_view_tree"/>
         <field name="arch" type="xml">
+            <xpath expr="//list/header" position="inside">
+                <button name="%(hr_leave_type_action_new_novelty)d" type="action" string="Nuevo tipo de novedad"
+                        display="always" groups="hr_holidays.group_hr_holidays_manager"
+                        invisible="not context.get('alta_tipo_novedad')"/>
+            </xpath>
             <field name="holiday_status_id" position="attributes">
                 <attribute name="string">Tipo de novedad</attribute>
             </field>
