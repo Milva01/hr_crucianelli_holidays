@@ -86,6 +86,7 @@ class TestHolidays(TransactionCase):
         defaults = leave.default_get(["employee_id", "holiday_status_id"])
         self.assertFalse(defaults.get("employee_id"))
         self.assertFalse(defaults.get("holiday_status_id"))
+        self.assertEqual(leave.new(defaults).display_name, "Cargar novedad")
         view = leave.get_view(view_id=action.view_id.id, view_type="form")
         self.assertIn("hr_novedades_resumen", view["arch"])
 

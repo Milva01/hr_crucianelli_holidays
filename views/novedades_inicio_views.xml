@@ -14,6 +14,9 @@
                 <attribute name="string">Colaborador</attribute>
                 <attribute name="context">{'buscar_colaborador_novedades': True}</attribute>
             </xpath>
+            <field name="department_id" position="attributes">
+                <attribute name="string">Sector</attribute>
+            </field>
             <field name="holiday_status_id" position="before">
                 <field name="employee_company_id" invisible="1"/>
             </field>
@@ -40,7 +43,7 @@
         <field name="view_id" ref="view_novedades_carga_inicio"/>
         <field name="context">{
             'default_employee_id': False, 'holiday_status_display_name': False,
-            'hide_employee_name': True, 'carga_novedades': True
+            'hide_employee_name': True, 'carga_novedades': True, 'formulario_inicio_novedades': True
         }</field>
     </record>
 
