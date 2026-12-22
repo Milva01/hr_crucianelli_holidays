@@ -187,6 +187,9 @@ class TestHolidays(TransactionCase):
         wizard = self.env["hr.novedades.dia"].new({"fecha": first})
         self.assertEqual(wizard.novedad_ids._origin, illness)
         wizard.fecha = last
+        self.assertEqual(wizard.novedad_ids._origin, illness)
+        self.assertEqual(wizard.cantidad, 1)
+        wizard.incluir_cerradas = True
         self.assertEqual(set(wizard.novedad_ids._origin), {illness, refused})
         self.assertEqual(wizard.cantidad, 2)
         wizard.fecha = date(2026, 11, 5)
