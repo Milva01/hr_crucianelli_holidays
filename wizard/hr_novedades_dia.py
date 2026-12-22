@@ -16,10 +16,11 @@ class HrNovedadesDia(models.TransientModel):
     cantidad = fields.Integer(string="Cantidad de novedades", compute="_compute_novedades")
 
     @api.depends("fecha", "incluir_cerradas")
-    @api.depends_context("allowed_company_ids", "uid")
+    @api.depends_context("allowed_company_ids", "consulta_solo_vacaciones", "uid")
     def _compute_novedades(self):
         """Cuenta las novedades del día para las empresas seleccionadas, según el filtro de estado."""
         Leave = self.env["hr.leave"]
+        solo_vacaciones = self.env.context.get("consulta_solo_vacaciones")
         for wizard in self:
             novedades = Leave
             if wizard.fecha:
@@ -28,8 +29,17 @@ class HrNovedadesDia(models.TransientModel):
                     ("request_date_from", "<=", wizard.fecha),
                     ("request_date_to", ">=", wizard.fecha),
                 ]
-                if not wizard.incluir_cerradas:
+                if solo_vacaciones:
+                    domain.append(("holiday_status_id.is_lct_vacation", "=", True))
+                if solo_vacaciones or not wizard.incluir_cerradas:
                     domain.append(("state", "in", ("confirm", "validate1", "validate")))
                 novedades = Leave.search(domain, order="employee_company_id, employee_id, request_date_from, id")
+                if solo_vacaciones:
+                    por_persona = {}
+                    for novedad in novedades:
+                        actual = por_persona.get(novedad.employee_id.id)
+                        if not actual or (actual.state != "validate" and novedad.state == "validate"):
+                            por_persona[novedad.employee_id.id] = novedad
+                    novedades = Leave.browse([novedad.id for novedad in por_persona.values()])
             wizard.novedad_ids = novedades
             wizard.cantidad = len(novedades)

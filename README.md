@@ -63,6 +63,9 @@ cuyo período incluye ese día, incluidas las vacaciones, con el estado de cada 
 **Incluir rechazadas y canceladas** para sumarlas al listado y al total. La consulta respeta las
 empresas seleccionadas en Odoo y los permisos de Ausencias.
 
+En **Vacaciones → Vacaciones por día**, la consulta abre en la fecha de hoy. Elegí otro día
+en el calendario para ver quién figura de vacaciones en esa fecha. Cada persona aparece una vez.
+
 ## Vacaciones LCT
 
 Días corridos que corresponden por año, según la antigüedad **al 31 de diciembre** de ese año (art. 150):
