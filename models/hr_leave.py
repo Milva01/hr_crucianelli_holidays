@@ -19,6 +19,7 @@ class HrLeave(models.Model):
 
     @api.model
     def default_get(self, fields_list):
+        """Evita que el formulario dedicado preseleccione un tipo mediante la clave del estándar."""
         if self.env.context.get("carga_novedades"):
             return super(HrLeave, self.with_context(holiday_status_display_name=False)).default_get(fields_list)
         return super().default_get(fields_list)
