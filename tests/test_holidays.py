@@ -92,6 +92,16 @@ class TestHolidays(TransactionCase):
         basic = new_test_user(self.env, login="empleado_sin_acceso_dni", groups="base.group_user",
                               company_id=self.company.id, company_ids=[(6, 0, self.company.ids)])
         self.assertNotIn(employee.id, dict(employees.with_user(basic).name_search("987654321")))
+        responsible = new_test_user(
+            self.env, login="responsable_busqueda_novedades", groups="hr_holidays.group_hr_holidays_responsible",
+            company_id=self.company.id, company_ids=[(6, 0, self.company.ids)],
+        )
+        employee.leave_manager_id = responsible
+        scoped = employees.with_user(responsible)
+        label = dict(scoped.name_search("0008124"))[employee.id]
+        self.assertIn("8124", label)
+        self.assertIn(self.company.name, label)
+        self.assertNotIn(employee.id, dict(scoped.name_search("987654321")))
 
     def test_escala_por_antiguedad(self):
         cases = {

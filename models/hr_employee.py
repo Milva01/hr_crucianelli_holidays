@@ -24,26 +24,28 @@ class HrEmployee(models.Model):
     @api.depends("name", "legajo", "company_id.name")
     @api.depends_context("buscar_colaborador_novedades", "uid")
     def _compute_display_name(self):
+        """Muestra legajo y empresa en el selector de colaboradores de Novedades."""
         super()._compute_display_name()
-        if self.env.context.get("buscar_colaborador_novedades") and self.env.user.has_group("hr.group_hr_user"):
+        if self.env.context.get("buscar_colaborador_novedades"):
             for employee in self:
                 label = f"{employee.legajo} · {employee.display_name}" if employee.legajo else employee.display_name
                 employee.display_name = f"{label} ({employee.company_id.name})"
 
     @api.model
     def _search_display_name(self, operator, value):
+        """Amplía la búsqueda por legajo y reserva la búsqueda por DNI a RR. HH."""
         domain = super()._search_display_name(operator, value)
         if (not self.env.context.get("buscar_colaborador_novedades")
-                or not self.env.user.has_group("hr.group_hr_user")
                 or operator not in ("ilike", "=ilike", "=")
                 or not isinstance(value, str)):
             return domain
         digits = value.strip()
         if digits.isascii() and digits.isdecimal():
-            domain = Domain(domain) | Domain("identification_id", "=", digits)
+            if self.env.user.has_group("hr.group_hr_user"):
+                domain = Domain(domain) | Domain("identification_id", "=", digits)
             legajo = digits.lstrip("0")
             if legajo and len(legajo) <= 10 and int(legajo) <= 2**31 - 1:
-                domain |= Domain("legajo", "=", int(legajo))
+                domain = Domain(domain) | Domain("legajo", "=", int(legajo))
         return domain
 
     seniority_date = fields.Date(
