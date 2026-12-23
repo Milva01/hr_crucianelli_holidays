@@ -65,6 +65,17 @@ empresas seleccionadas en Odoo y los permisos de Ausencias.
 
 En **Vacaciones → Vacaciones por día**, la consulta abre en la fecha de hoy. Elegí otro día
 en el calendario para ver quién figura de vacaciones en esa fecha. Cada persona aparece una vez.
+## Cargar una novedad
+
+Entrá en **Novedades → Novedades → Nuevo** y elegí al colaborador. RR. HH. puede buscarlo por nombre,
+legajo o DNI. Al elegirlo se completa el sector y, en una sesión multiempresa, se muestra su empresa.
+Elegí el tipo de novedad, indicá las fechas y, si el tipo es por horas, el horario desde y hasta.
+Odoo muestra la cantidad calculada según el calendario del empleado y la unidad del tipo.
+Agregá observaciones y adjuntá un certificado o comprobante si corresponde.
+
+Al guardar volvés a encontrar el registro en la planilla, que muestra primero las novedades más
+recientes. Podés consultar o adjuntar documentación después desde el registro. Las vacaciones LCT
+se cargan en **Vacaciones → Vacaciones cargadas**.
 
 ## Vacaciones LCT
 
