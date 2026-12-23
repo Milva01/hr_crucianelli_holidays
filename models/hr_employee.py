@@ -7,7 +7,8 @@ quien no trabajó al menos la mitad de los días hábiles del año tiene 1 día 
 """
 from datetime import date, timedelta
 
-from odoo import fields, models
+from odoo import api, fields, models
+from odoo.fields import Domain
 
 ## (años que hay que superar, días corridos), de mayor a menor.
 LCT_SCALE = [(20, 35), (10, 28), (5, 21)]
@@ -15,10 +16,72 @@ LCT_BASE_DAYS = 14
 LCT_DAYS_PER_VACATION_DAY = 20
 
 
+def _legajo_domain(context, operator, value):
+    """Busca legajos enteros en Novedades, incluso con ceros iniciales."""
+    if (not context.get("buscar_colaborador_novedades") or operator not in ("ilike", "=ilike", "=")
+            or not isinstance(value, str)):
+        return Domain.FALSE
+    digits = value.strip()
+    legajo = digits.lstrip("0")
+    if digits.isascii() and digits.isdecimal() and 0 < len(legajo) <= 10 and int(legajo) <= 2**31 - 1:
+        return Domain("legajo", "=", int(legajo))
+    return Domain.FALSE
+
+
+def _label_con_legajo(employee):
+    """Devuelve la etiqueta del selector con los datos del perfil público."""
+    label = f"{employee.legajo} · {employee.display_name}" if employee.legajo else employee.display_name
+    return f"{label} ({employee.company_id.name})"
+
+
+class HrEmployeePublic(models.Model):
+    """Permite buscar por legajo desde la ficha pública de colaboradores."""
+
+    _inherit = "hr.employee.public"
+
+    @api.depends("name", "legajo", "company_id.name")
+    @api.depends_context("buscar_colaborador_novedades")
+    def _compute_display_name(self):
+        """Muestra legajo y empresa en el selector de Novedades."""
+        super()._compute_display_name()
+        if self.env.context.get("buscar_colaborador_novedades"):
+            for employee in self:
+                employee.display_name = _label_con_legajo(employee)
+
+    @api.model
+    def _search_display_name(self, operator, value):
+        """Incluye el legajo cuando Odoo delega la búsqueda al perfil público."""
+        domain = super()._search_display_name(operator, value)
+        return Domain(domain) | _legajo_domain(self.env.context, operator, value)
+
+
 class HrEmployee(models.Model):
     """Empleado con fecha de antigüedad reconocida y cálculo de vacaciones LCT."""
 
     _inherit = "hr.employee"
+
+    @api.depends("name", "legajo", "company_id.name")
+    @api.depends_context("buscar_colaborador_novedades", "uid")
+    def _compute_display_name(self):
+        """Muestra legajo y empresa en el selector de colaboradores de Novedades."""
+        super()._compute_display_name()
+        if self.env.context.get("buscar_colaborador_novedades") and self.browse().has_access("read"):
+            for employee in self:
+                employee.display_name = _label_con_legajo(employee)
+
+    @api.model
+    def _search_display_name(self, operator, value):
+        """Amplía la búsqueda por legajo y reserva la búsqueda por DNI a RR. HH."""
+        domain = Domain(super()._search_display_name(operator, value)) | _legajo_domain(self.env.context, operator, value)
+        if (not self.env.context.get("buscar_colaborador_novedades")
+                or not self.env.user.has_group("hr.group_hr_user")
+                or operator not in ("ilike", "=ilike", "=")
+                or not isinstance(value, str)):
+            return domain
+        digits = value.strip()
+        if digits.isascii() and digits.isdecimal():
+            domain |= Domain("identification_id", "=", digits)
+        return domain
 
     seniority_date = fields.Date(
         string="Antigüedad reconocida desde", groups="hr.group_hr_user", tracking=True,
